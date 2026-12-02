@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 9 - Sentence Building</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h2 {
+      margin-bottom: 4px;
+      color: #cba6f7;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #a6adc8;
+      font-size: 14px;
+    }
+    .question {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .q-title i {
+      color: #fab387;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    label:hover {
+      background: #313244;
+    }
+    .correct {
+      background: rgba(166, 227, 161, 0.18) !important;
+      border-color: #a6e3a1 !important;
+      color: #a6e3a1;
+    }
+    .wrong {
+      background: rgba(243, 139, 168, 0.18) !important;
+      border-color: #f38ba8 !important;
+      color: #f38ba8;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #313244;
+      color: #cdd6f4;
+    }
+    button:hover {
+      background: #45475a;
+    }
+    button.primary {
+      background: #89b4fa;
+      color: #11111b;
+    }
+    #score {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Exercise 9: Sentence Building</h2>
+  <p class="desc">Using given cues to make meaningful sentences. (10 questions)</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button type="button" class="primary" onclick="checkAnswers()">Nộp bài</button>
+    <button type="button" onclick="resetQuiz()">Làm lại</button>
+    <button type="button" onclick="shuffleQuestions()">Đảo câu hỏi</button>
+    <span id="score"></span>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        prompt: "<i>When I / young, walking barefoot / a common experience / school.</i>",
+        options: [
+          { key: "A", html: "When I was young, walking barefoot was a common experience at school." },
+          { key: "B", html: "When I was young, walking barefoot is a common experience at school." },
+          { key: "C", html: "When I am young, walking barefoot was a common experience at school." },
+          { key: "D", html: "When I am young, walking barefoot is a common experience at school." }
+        ],
+        answer: "A"
+      },
+      {
+        id: 2,
+        prompt: "<i>In the past, talking face to face / the primary way / communicating / school.</i>",
+        options: [
+          { key: "A", html: "In the past, talking face to face is the primary way of communicating at school." },
+          { key: "B", html: "In the past, talking face to face was the primary way of communicating at school." },
+          { key: "C", html: "In the past, talking face on face was the primary way at communicating at school." },
+          { key: "D", html: "In the past, talking face to face will be the primary way of communicating at school." }
+        ],
+        answer: "B"
+      },
+      {
+        id: 3,
+        prompt: "<i>In our childhood. /three-month summer holiday/the highlight/the year.</i>",
+        options: [
+          { key: "A", html: "In our childhood, the three-month summer holiday is the highlight for the year." },
+          { key: "B", html: "In our childhood, the three-month summer holiday was the highlight at the year." },
+          { key: "C", html: "In our childhood, the three-month summer holiday is the highlight of the year." },
+          { key: "D", html: "In our childhood, the three-month summer holiday was the highlight of the year." }
+        ],
+        answer: "D"
+      },
+      {
+        id: 4,
+        prompt: "<i>They/ just/ come back/ from/ eco-tour/.</i>",
+        options: [
+          { key: "A", html: "They has just come back from an eco-tour." },
+          { key: "B", html: "They have just came back from an eco-tour." },
+          { key: "C", html: "They have just come back from an eco-tour." },
+          { key: "D", html: "They just have come back from an eco-tour." }
+        ],
+        answer: "C"
+      },
+      {
+        id: 5,
+        prompt: "<i>They wish/ set foot/ Thailand/ their graduation.</i>",
+        options: [
+          { key: "A", html: "They wish they can set foot on Thailand before their graduation." },
+          { key: "B", html: "They wish they could set foot in Thailand before their graduation." },
+          { key: "C", html: "They wish they can set foot in Thailand before their graduation." },
+          { key: "D", html: "They wish they could set foot at Thailand before their graduation." }
+        ],
+        answer: "B"
+      },
+      {
+        id: 6,
+        prompt: "<i>He/never/play/tennis/before.</i>",
+        options: [
+          { key: "A", html: "He has never played tennis before." },
+          { key: "B", html: "He has play tennis before." },
+          { key: "C", html: "He has ever played tennis before." },
+          { key: "D", html: "He hasn't play tennis before." }
+        ],
+        answer: "A"
+      },
+      {
+        id: 7,
+        prompt: "<i>They/ agree/ collect/ used clothes/ poor children/.</i>",
+        options: [
+          { key: "A", html: "They agreed to collect used clothes for the poor children." },
+          { key: "B", html: "They agreed collecting used clothes for the poor children." },
+          { key: "C", html: "They agreed for collecting used clothes for the poor children." },
+          { key: "D", html: "They agreed that to collect used clothes for the poor children" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 8,
+        prompt: "<i>He/ suggested/ visit/ Moc Chau/ learn/ H'mong people.</i>",
+        options: [
+          { key: "A", html: "He suggested visiting Moc Chau to learn about H'mong people." },
+          { key: "B", html: "He suggested he will visit Moc Chau and learn about H'mong people." },
+          { key: "C", html: "He suggested us to visit Moc Chau to learn about H'mong people." },
+          { key: "D", html: "He suggested that he visited Moc Chau and learned about H'mong people." }
+        ],
+        answer: "A"
+      },
+      {
+        id: 9,
+        prompt: "<i>I / ask/ they/ revise / every unit of their textbook / yesterday.</i>",
+        options: [
+          { key: "A", html: "I asked them to revising every unit of their textbook yesterday." },
+          { key: "B", html: "I ask them to revise every unit of their textbook yesterday." },
+          { key: "C", html: "I asked they to revise every unit of their textbook yesterday." },
+          { key: "D", html: "I asked them to revise every unit of their textbook yesterday." }
+        ],
+        answer: "D"
+      },
+      {
+        id: 10,
+        prompt: "<i>He/ promise / not / miss / deadline.</i>",
+        options: [
+          { key: "A", html: "He promised not missing the deadline." },
+          { key: "B", html: "He promised not to missing the deadline." },
+          { key: "C", html: "He promised not to miss the deadline." },
+          { key: "D", html: "He promised not miss the deadline." }
+        ],
+        answer: "C"
+      }
+    ];
+
+    let currentQuestions = [...baseQuestions];
+
+    function render() {
+      const container = document.getElementById("quiz");
+      container.innerHTML = "";
+      document.getElementById("score").textContent = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        const optsHtml = q.options.map(opt => `
+          <label id="lbl-${idx}-${opt.key}">
+            <input type="radio" name="q-${idx}" value="${opt.key}">
+            <span>${opt.key}. ${opt.html}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `
+          <div class="q-title">Question ${idx + 1}. ${q.prompt}</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        q.options.forEach(opt => {
+          const lbl = document.getElementById(`lbl-${idx}-${opt.key}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+
+        const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.answer}`);
+        correctLbl.classList.add("correct");
+
+        if (selected) {
+          if (selected.value === q.answer) {
+            score++;
+          } else {
+            document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+          }
+        }
+      });
+
+      document.getElementById("score").textContent = `Điểm: ${score}/${currentQuestions.length}`;
+    }
+
+    function resetQuiz() {
+      render();
+    }
+
+    function shuffleQuestions() {
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

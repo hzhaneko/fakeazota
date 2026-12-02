@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 3B - Error Identification</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h2 {
+      margin-bottom: 4px;
+      color: #cba6f7;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #a6adc8;
+      font-size: 14px;
+    }
+    .question {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .q-title u {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      color: #fab387;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    label:hover {
+      background: #313244;
+    }
+    .correct {
+      background: rgba(166, 227, 161, 0.18) !important;
+      border-color: #a6e3a1 !important;
+      color: #a6e3a1;
+    }
+    .wrong {
+      background: rgba(243, 139, 168, 0.18) !important;
+      border-color: #f38ba8 !important;
+      color: #f38ba8;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #313244;
+      color: #cdd6f4;
+    }
+    button:hover {
+      background: #45475a;
+    }
+    button.primary {
+      background: #89b4fa;
+      color: #11111b;
+    }
+    #score {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Exercise 3B: Error Identification</h2>
+  <p class="desc">Mark the letter A, B, C or D to indicate the underlined part that needs correction in each of the following questions. (10 questions)</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button type="button" class="primary" onclick="checkAnswers()">Nộp bài</button>
+    <button type="button" onclick="resetQuiz()">Làm lại</button>
+    <button type="button" onclick="shuffleQuestions()">Đảo câu hỏi</button>
+    <span id="score"></span>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        prompt: "Our country has a huge <u>complex</u> of different <u>temples</u> and historical <u>building</u> in many <u>regions</u>.",
+        options: [
+          { key: "A", html: "complex" },
+          { key: "B", html: "temples" },
+          { key: "C", html: "building" },
+          { key: "D", html: "regions" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 2,
+        prompt: "The people in these villages still follow the ancient custom <u>of</u> <u>worship</u> their <u>ancestors</u> during <u>festivals</u>.",
+        options: [
+          { key: "A", html: "of" },
+          { key: "B", html: "worship" },
+          { key: "C", html: "ancestors" },
+          { key: "D", html: "festivals" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 3,
+        prompt: "My brother's <u>wish</u> is that he <u>didn't have to</u> study chemistry because he <u>is terrible</u> <u>on it</u>.",
+        options: [
+          { key: "A", html: "wish" },
+          { key: "B", html: "didn't have to" },
+          { key: "C", html: "is terrible" },
+          { key: "D", html: "on it" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 4,
+        prompt: "The Imperial Citadel of Thang Long was <u>recognizing</u> as a World Heritage Site <u>by UNESCO</u> <u>in 2010</u> and <u>became famous</u> worldwide.",
+        options: [
+          { key: "A", html: "recognizing" },
+          { key: "B", html: "by UNESCO" },
+          { key: "C", html: "in 2010" },
+          { key: "D", html: "became famous" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 5,
+        prompt: "He <u>just has</u> given a <u>performance</u> that <u>was</u> both <u>touching</u> and brilliant.",
+        options: [
+          { key: "A", html: "just has" },
+          { key: "B", html: "performance" },
+          { key: "C", html: "was" },
+          { key: "D", html: "touching" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 6,
+        prompt: "<u>Have</u> you ever felt <u>helplessness</u> when being <u>unable</u> to <u>put up</u> tents?",
+        options: [
+          { key: "A", html: "Have" },
+          { key: "B", html: "helplessness" },
+          { key: "C", html: "unable" },
+          { key: "D", html: "put up" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 7,
+        prompt: "Last week, our class <u>has explored</u> a <u>variety</u> of <u>fauna</u> during <u>our</u> field trip.",
+        options: [
+          { key: "A", html: "has explored" },
+          { key: "B", html: "variety" },
+          { key: "C", html: "fauna" },
+          { key: "D", html: "our" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 8,
+        prompt: "She enjoyed <u>to write</u> English <u>much more</u> than <u>her</u> sister <u>did</u>.",
+        options: [
+          { key: "A", html: "to write" },
+          { key: "B", html: "much more" },
+          { key: "C", html: "her" },
+          { key: "D", html: "did" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 9,
+        prompt: "She isn't <u>tall enough</u> <u>become</u> <u>a</u> <u>famous</u> model.",
+        options: [
+          { key: "A", html: "tall enough" },
+          { key: "B", html: "become" },
+          { key: "C", html: "a" },
+          { key: "D", html: "famous" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 10,
+        prompt: "They <u>suggested</u> <u>building</u> a new hospital <u>in</u> their village and <u>help</u> the poor.",
+        options: [
+          { key: "A", html: "suggested" },
+          { key: "B", html: "building" },
+          { key: "C", html: "in" },
+          { key: "D", html: "help" }
+        ],
+        answer: "D"
+      }
+    ];
+
+    let currentQuestions = [...baseQuestions];
+
+    function render() {
+      const container = document.getElementById("quiz");
+      container.innerHTML = "";
+      document.getElementById("score").textContent = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        const optsHtml = q.options.map(opt => `
+          <label id="lbl-${idx}-${opt.key}">
+            <input type="radio" name="q-${idx}" value="${opt.key}">
+            <span>${opt.key}. ${opt.html}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `
+          <div class="q-title">Question ${idx + 1}. ${q.prompt}</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        q.options.forEach(opt => {
+          const lbl = document.getElementById(`lbl-${idx}-${opt.key}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+
+        const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.answer}`);
+        correctLbl.classList.add("correct");
+
+        if (selected) {
+          if (selected.value === q.answer) {
+            score++;
+          } else {
+            document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+          }
+        }
+      });
+
+      document.getElementById("score").textContent = `Điểm: ${score}/${currentQuestions.length}`;
+    }
+
+    function resetQuiz() {
+      render();
+    }
+
+    function shuffleQuestions() {
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

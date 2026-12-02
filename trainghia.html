@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 4A - Opposite Meaning</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h2 {
+      margin-bottom: 4px;
+      color: #cba6f7;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #a6adc8;
+      font-size: 14px;
+    }
+    .question {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .q-title u {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      color: #fab387;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    label:hover {
+      background: #313244;
+    }
+    .correct {
+      background: rgba(166, 227, 161, 0.18) !important;
+      border-color: #a6e3a1 !important;
+      color: #a6e3a1;
+    }
+    .wrong {
+      background: rgba(243, 139, 168, 0.18) !important;
+      border-color: #f38ba8 !important;
+      color: #f38ba8;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #313244;
+      color: #cdd6f4;
+    }
+    button:hover {
+      background: #45475a;
+    }
+    button.primary {
+      background: #89b4fa;
+      color: #11111b;
+    }
+    #score {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Exercise 4A: Opposite Meaning</h2>
+  <p class="desc">Choose the letter indicate the word(s) OPPOSITE in meaning to the underlined word(s) in each of the following sentence. (10 questions)</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button type="button" class="primary" onclick="checkAnswers()">Nộp bài</button>
+    <button type="button" onclick="resetQuiz()">Làm lại</button>
+    <button type="button" onclick="shuffleQuestions()">Đảo câu hỏi</button>
+    <span id="score"></span>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        prompt: "Many people in mountainous areas still <u>protect</u> the forests where they live.",
+        options: [
+          { key: "A", html: "destroy" },
+          { key: "B", html: "promote" },
+          { key: "C", html: "recognize" },
+          { key: "D", html: "contribute" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 2,
+        prompt: "If we go on <u>wasting</u> water, there will be a shortage of water in the future.",
+        options: [
+          { key: "A", html: "saving" },
+          { key: "B", html: "doing" },
+          { key: "C", html: "losing" },
+          { key: "D", html: "using" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 3,
+        prompt: "This building is <u>occupied</u> by a large family.",
+        options: [
+          { key: "A", html: "magnificent" },
+          { key: "B", html: "historical" },
+          { key: "C", html: "unoccupied" },
+          { key: "D", html: "located" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 4,
+        prompt: "We'd like to make a small <u>contribution</u> to the fund for preserving our heritage sites.",
+        options: [
+          { key: "A", html: "donation" },
+          { key: "B", html: "withdrawal" },
+          { key: "C", html: "payment" },
+          { key: "D", html: "gift" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 5,
+        prompt: "Jim is an <u>intelligent</u> and artistic student.",
+        options: [
+          { key: "A", html: "stupid" },
+          { key: "B", html: "bad" },
+          { key: "C", html: "friendly" },
+          { key: "D", html: "careless" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 6,
+        prompt: "Hoi An is an <u>ancient</u> town in Central Viet Nam. It was set up a long time ago.",
+        options: [
+          { key: "A", html: "comfortable" },
+          { key: "B", html: "urban" },
+          { key: "C", html: "modern" },
+          { key: "D", html: "local" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 7,
+        prompt: "I attended an interview, and I was so nervous that my mind <u>went blank</u>.",
+        options: [
+          { key: "A", html: "became confused" },
+          { key: "B", html: "lost concentration" },
+          { key: "C", html: "remained clear" },
+          { key: "D", html: "became exhausted" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 8,
+        prompt: "I <u>fancy</u> meeting older people to talk about life experience.",
+        options: [
+          { key: "A", html: "dislike" },
+          { key: "B", html: "note" },
+          { key: "C", html: "love" },
+          { key: "D", html: "forget" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 9,
+        prompt: "Children should be taught to <u>respect</u> older people's opinions and vice versa.",
+        options: [
+          { key: "A", html: "admire" },
+          { key: "B", html: "obey" },
+          { key: "C", html: "disregard" },
+          { key: "D", html: "remember" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 10,
+        prompt: "Children should not <u>depend on</u> their parents all the time.",
+        options: [
+          { key: "A", html: "count on" },
+          { key: "B", html: "be independent of" },
+          { key: "C", html: "hand down" },
+          { key: "D", html: "pass out" }
+        ],
+        answer: "B"
+      }
+    ];
+
+    let currentQuestions = [...baseQuestions];
+
+    function render() {
+      const container = document.getElementById("quiz");
+      container.innerHTML = "";
+      document.getElementById("score").textContent = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        const optsHtml = q.options.map(opt => `
+          <label id="lbl-${idx}-${opt.key}">
+            <input type="radio" name="q-${idx}" value="${opt.key}">
+            <span>${opt.key}. ${opt.html}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `
+          <div class="q-title">Question ${idx + 1}. ${q.prompt}</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        q.options.forEach(opt => {
+          const lbl = document.getElementById(`lbl-${idx}-${opt.key}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+
+        const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.answer}`);
+        correctLbl.classList.add("correct");
+
+        if (selected) {
+          if (selected.value === q.answer) {
+            score++;
+          } else {
+            document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+          }
+        }
+      });
+
+      document.getElementById("score").textContent = `Điểm: ${score}/${currentQuestions.length}`;
+    }
+
+    function resetQuiz() {
+      render();
+    }
+
+    function shuffleQuestions() {
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

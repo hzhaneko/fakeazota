@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 3A - Multiple Choice</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h2 {
+      margin-bottom: 4px;
+      color: #cba6f7;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #a6adc8;
+      font-size: 14px;
+    }
+    .question {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    label:hover {
+      background: #313244;
+    }
+    .correct {
+      background: rgba(166, 227, 161, 0.18) !important;
+      border-color: #a6e3a1 !important;
+      color: #a6e3a1;
+    }
+    .wrong {
+      background: rgba(243, 139, 168, 0.18) !important;
+      border-color: #f38ba8 !important;
+      color: #f38ba8;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #313244;
+      color: #cdd6f4;
+    }
+    button:hover {
+      background: #45475a;
+    }
+    button.primary {
+      background: #89b4fa;
+      color: #11111b;
+    }
+    #score {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Exercise 3A: Multiple Choice</h2>
+  <p class="desc">Choose the word/ phrase/ sentence (A, B, C, or D) that best completes each sentence or answers the questions. (20 questions)</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button type="button" class="primary" onclick="checkAnswers()">Nộp bài</button>
+    <button type="button" onclick="resetQuiz()">Làm lại</button>
+    <button type="button" onclick="shuffleQuestions()">Đảo câu hỏi</button>
+    <span id="score"></span>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        prompt: "The baby ______ crying all night because she was teething.",
+        options: [
+          { key: "A", html: "am" },
+          { key: "B", html: "was" },
+          { key: "C", html: "is" },
+          { key: "D", html: "are" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 2,
+        prompt: "When he ______ into the office, the secretary ______ a crossword puzzle.",
+        options: [
+          { key: "A", html: "came/was doing" },
+          { key: "B", html: "was coming/doing" },
+          { key: "C", html: "was coming/did" },
+          { key: "D", html: "came/did" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 3,
+        prompt: "Tom wishes he ______ a bird to fly from place to place.",
+        options: [
+          { key: "A", html: "can't be" },
+          { key: "B", html: "were" },
+          { key: "C", html: "will be" },
+          { key: "D", html: "can be" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 4,
+        prompt: "I wish I ______ in a big city.",
+        options: [
+          { key: "A", html: "didn't live" },
+          { key: "B", html: "doesn't live" },
+          { key: "C", html: "don't live" },
+          { key: "D", html: "will live" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 5,
+        prompt: "Some parts of the temple are still ______ very well by the local people.",
+        options: [
+          { key: "A", html: "promoted" },
+          { key: "B", html: "preserved" },
+          { key: "C", html: "celebrated" },
+          { key: "D", html: "observed" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 6,
+        prompt: "Bai Dinh Pagoda is a large complex which includes many ______ built over a long period of time.",
+        options: [
+          { key: "A", html: "ingredients" },
+          { key: "B", html: "measures" },
+          { key: "C", html: "patterns" },
+          { key: "D", html: "structures" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 7,
+        prompt: "The traditional family with three or four ______ living under one roof still remains in this region.",
+        options: [
+          { key: "A", html: "customs" },
+          { key: "B", html: "anniversaries" },
+          { key: "C", html: "generations" },
+          { key: "D", html: "performances" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 8,
+        prompt: "A ______ is a large strong building built in the past by kings or queens or other important people.",
+        options: [
+          { key: "A", html: "castle" },
+          { key: "B", html: "temple" },
+          { key: "C", html: "pagoda" },
+          { key: "D", html: "church" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 9,
+        prompt: "This is the first time I ______ sailing a yacht. It is so exciting.",
+        options: [
+          { key: "A", html: "try" },
+          { key: "B", html: "tried" },
+          { key: "C", html: "have been tried" },
+          { key: "D", html: "have tried" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 10,
+        prompt: "Losing my backpack was an ______ part of the trip.",
+        options: [
+          { key: "A", html: "exhilarating" },
+          { key: "B", html: "unpleasant" },
+          { key: "C", html: "exhausting" },
+          { key: "D", html: "amazing" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 11,
+        prompt: "Our class ______ an eco-tour to learn about the habitat of some wildlife.",
+        options: [
+          { key: "A", html: "took" },
+          { key: "B", html: "got" },
+          { key: "C", html: "went" },
+          { key: "D", html: "rode" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 12,
+        prompt: "Mark and his friend ______ camping in the mountains twice this month.",
+        options: [
+          { key: "A", html: "will go" },
+          { key: "B", html: "has gone" },
+          { key: "C", html: "have gone" },
+          { key: "D", html: "went" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 13,
+        prompt: "My first snorkeling ______ on the summer trip was unforgettable.",
+        options: [
+          { key: "A", html: "confidence" },
+          { key: "B", html: "experience" },
+          { key: "C", html: "performance" },
+          { key: "D", html: "theme" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 14,
+        prompt: "We ______ lots of exciting team building activities since we ______ here.",
+        options: [
+          { key: "A", html: "have done - arrive" },
+          { key: "B", html: "did - arrived" },
+          { key: "C", html: "did - have arrived" },
+          { key: "D", html: "have done - arrived" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 15,
+        prompt: "I love living in a(n) ______ family where I can learn about traditional values from my grandparents.",
+        options: [
+          { key: "A", html: "extended" },
+          { key: "B", html: "nuclear" },
+          { key: "C", html: "large" },
+          { key: "D", html: "democratic" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 16,
+        prompt: "Families used to live in one-room houses and they had little ______.",
+        options: [
+          { key: "A", html: "time" },
+          { key: "B", html: "understanding" },
+          { key: "C", html: "privacy" },
+          { key: "D", html: "opportunity" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 17,
+        prompt: "Older people prefer reading the news from newspapers while the younger get news from the Internet. That's an example of ______.",
+        options: [
+          { key: "A", html: "a conflict" },
+          { key: "B", html: "mass communication" },
+          { key: "C", html: "an attitude" },
+          { key: "D", html: "a generation gap" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 18,
+        prompt: "We regret ______ you that we cannot approve your suggestion.",
+        options: [
+          { key: "A", html: "inform" },
+          { key: "B", html: "to inform" },
+          { key: "C", html: "informing" },
+          { key: "D", html: "informed" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 19,
+        prompt: "They couldn't help ______ when they heard the little boy singing a love song.",
+        options: [
+          { key: "A", html: "laughing" },
+          { key: "B", html: "to laugh" },
+          { key: "C", html: "laugh" },
+          { key: "D", html: "laughed" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 20,
+        prompt: "It was a nasty memory. Do you remember both of us wearing sunglasses to avoid ______ by the supervisors?",
+        options: [
+          { key: "A", html: "to recognize" },
+          { key: "B", html: "to be recognized" },
+          { key: "C", html: "recognizing" },
+          { key: "D", html: "being recognized" }
+        ],
+        answer: "D"
+      }
+    ];
+
+    let currentQuestions = [...baseQuestions];
+
+    function render() {
+      const container = document.getElementById("quiz");
+      container.innerHTML = "";
+      document.getElementById("score").textContent = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        const optsHtml = q.options.map(opt => `
+          <label id="lbl-${idx}-${opt.key}">
+            <input type="radio" name="q-${idx}" value="${opt.key}">
+            <span>${opt.key}. ${opt.html}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `
+          <div class="q-title">Question ${idx + 1}. ${q.prompt}</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        q.options.forEach(opt => {
+          const lbl = document.getElementById(`lbl-${idx}-${opt.key}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+
+        const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.answer}`);
+        correctLbl.classList.add("correct");
+
+        if (selected) {
+          if (selected.value === q.answer) {
+            score++;
+          } else {
+            document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+          }
+        }
+      });
+
+      document.getElementById("score").textContent = `Điểm: ${score}/${currentQuestions.length}`;
+    }
+
+    function resetQuiz() {
+      render();
+    }
+
+    function shuffleQuestions() {
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

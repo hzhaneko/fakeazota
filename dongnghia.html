@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 4B - Closest Meaning</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h2 {
+      margin-bottom: 4px;
+      color: #cba6f7;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #a6adc8;
+      font-size: 14px;
+    }
+    .question {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .q-title u {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      color: #fab387;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    label:hover {
+      background: #313244;
+    }
+    .correct {
+      background: rgba(166, 227, 161, 0.18) !important;
+      border-color: #a6e3a1 !important;
+      color: #a6e3a1;
+    }
+    .wrong {
+      background: rgba(243, 139, 168, 0.18) !important;
+      border-color: #f38ba8 !important;
+      color: #f38ba8;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #313244;
+      color: #cdd6f4;
+    }
+    button:hover {
+      background: #45475a;
+    }
+    button.primary {
+      background: #89b4fa;
+      color: #11111b;
+    }
+    #score {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Exercise 4B: Closest Meaning</h2>
+  <p class="desc">Choose the letter indicate the word(s) CLOSEST in meaning to the underlined word(s) in each of the following sentence. (10 questions)</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button type="button" class="primary" onclick="checkAnswers()">Nộp bài</button>
+    <button type="button" onclick="resetQuiz()">Làm lại</button>
+    <button type="button" onclick="shuffleQuestions()">Đảo câu hỏi</button>
+    <span id="score"></span>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        prompt: "Many beautiful <u>old</u> castles are no longer occupied.",
+        options: [
+          { key: "A", html: "exact" },
+          { key: "B", html: "ancient" },
+          { key: "C", html: "suitable" },
+          { key: "D", html: "correct" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 2,
+        prompt: "The small boy was <u>looked after</u> by the neighbours after his parents died.",
+        options: [
+          { key: "A", html: "taken care of" },
+          { key: "B", html: "complimented" },
+          { key: "C", html: "looked for" },
+          { key: "D", html: "taken after" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 3,
+        prompt: "The castle is instantly <u>recognizable</u>; you can easily see it from afar.",
+        options: [
+          { key: "A", html: "noticeable" },
+          { key: "B", html: "invisible" },
+          { key: "C", html: "unusual" },
+          { key: "D", html: "unfamiliar" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 4,
+        prompt: "This disease is very dangerous as it doesn't have any <u>observable</u> traits.",
+        options: [
+          { key: "A", html: "hidden" },
+          { key: "B", html: "visible" },
+          { key: "C", html: "serious" },
+          { key: "D", html: "common" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 5,
+        prompt: "My office is conveniently <u>located</u> just a few minutes from the bus station.",
+        options: [
+          { key: "A", html: "flew" },
+          { key: "B", html: "situated" },
+          { key: "C", html: "gone" },
+          { key: "D", html: "laid" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 6,
+        prompt: "She drove very <u>carefully</u> to the market last Sunday.",
+        options: [
+          { key: "A", html: "carelessly" },
+          { key: "B", html: "safely" },
+          { key: "C", html: "dangerously" },
+          { key: "D", html: "fast" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 7,
+        prompt: "I learned the history <u>by rote</u> and couldn't pass the test that required me to think.",
+        options: [
+          { key: "A", html: "by heart" },
+          { key: "B", html: "mindfully" },
+          { key: "C", html: "thinkingly" },
+          { key: "D", html: "by accident" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 8,
+        prompt: "My grandmother spent her childhood in <u>various</u> parts of Viet Nam.",
+        options: [
+          { key: "A", html: "similar" },
+          { key: "B", html: "different" },
+          { key: "C", html: "difficult" },
+          { key: "D", html: "same" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 9,
+        prompt: "I <u>took notes</u> in my notebook of the talk on the history of the drums.",
+        options: [
+          { key: "A", html: "liked" },
+          { key: "B", html: "learned" },
+          { key: "C", html: "understood" },
+          { key: "D", html: "wrote down" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 10,
+        prompt: "Children now have fewer <u>opportunities</u> to learn about nature than their peers in the past.",
+        options: [
+          { key: "A", html: "chances" },
+          { key: "B", html: "time" },
+          { key: "C", html: "interests" },
+          { key: "D", html: "tools" }
+        ],
+        answer: "A"
+      }
+    ];
+
+    let currentQuestions = [...baseQuestions];
+
+    function render() {
+      const container = document.getElementById("quiz");
+      container.innerHTML = "";
+      document.getElementById("score").textContent = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        const optsHtml = q.options.map(opt => `
+          <label id="lbl-${idx}-${opt.key}">
+            <input type="radio" name="q-${idx}" value="${opt.key}">
+            <span>${opt.key}. ${opt.html}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `
+          <div class="q-title">Question ${idx + 1}. ${q.prompt}</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        q.options.forEach(opt => {
+          const lbl = document.getElementById(`lbl-${idx}-${opt.key}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+
+        const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.answer}`);
+        correctLbl.classList.add("correct");
+
+        if (selected) {
+          if (selected.value === q.answer) {
+            score++;
+          } else {
+            document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+          }
+        }
+      });
+
+      document.getElementById("score").textContent = `Điểm: ${score}/${currentQuestions.length}`;
+    }
+
+    function resetQuiz() {
+      render();
+    }
+
+    function shuffleQuestions() {
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
