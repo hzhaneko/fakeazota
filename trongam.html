@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 2 - Word Stress</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h2 {
+      margin-bottom: 4px;
+      color: #cba6f7;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #a6adc8;
+      font-size: 14px;
+    }
+    .question {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    label:hover {
+      background: #313244;
+    }
+    .correct {
+      background: rgba(166, 227, 161, 0.18) !important;
+      border-color: #a6e3a1 !important;
+      color: #a6e3a1;
+    }
+    .wrong {
+      background: rgba(243, 139, 168, 0.18) !important;
+      border-color: #f38ba8 !important;
+      color: #f38ba8;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #313244;
+      color: #cdd6f4;
+    }
+    button:hover {
+      background: #45475a;
+    }
+    button.primary {
+      background: #89b4fa;
+      color: #11111b;
+    }
+    #score {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Exercise 2: Word Stress</h2>
+  <p class="desc">Choose the word (A, B, C, or D) whose main stress is different from the others in the group.</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button type="button" class="primary" onclick="checkAnswers()">Nộp bài</button>
+    <button type="button" onclick="resetQuiz()">Làm lại</button>
+    <button type="button" onclick="shuffleQuestions()">Đảo câu hỏi</button>
+    <span id="score"></span>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        options: [
+          { key: "A", html: "ancient" },
+          { key: "B", html: "basic" },
+          { key: "C", html: "observe" },
+          { key: "D", html: "structure" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 2,
+        options: [
+          { key: "A", html: "continue" },
+          { key: "B", html: "recognize" },
+          { key: "C", html: "concentrate" },
+          { key: "D", html: "occupy" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 3,
+        options: [
+          { key: "A", html: "observe" },
+          { key: "B", html: "promote" },
+          { key: "C", html: "prefer" },
+          { key: "D", html: "visit" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 4,
+        options: [
+          { key: "A", html: "communal" },
+          { key: "B", html: "monument" },
+          { key: "C", html: "heritage" },
+          { key: "D", html: "typical" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 5,
+        options: [
+          { key: "A", html: "memorable" },
+          { key: "B", html: "scenery" },
+          { key: "C", html: "excursion" },
+          { key: "D", html: "brilliant" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 6,
+        options: [
+          { key: "A", html: "thrilling" },
+          { key: "B", html: "relaxing" },
+          { key: "C", html: "explore" },
+          { key: "D", html: "amazing" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 7,
+        options: [
+          { key: "A", html: "helpless" },
+          { key: "B", html: "unpleasant" },
+          { key: "C", html: "pleasant" },
+          { key: "D", html: "confidence" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 8,
+        options: [
+          { key: "A", html: "memorize" },
+          { key: "B", html: "firecracker" },
+          { key: "C", html: "dependent" },
+          { key: "D", html: "samurai" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 9,
+        options: [
+          { key: "A", html: "appliance" },
+          { key: "B", html: "privacy" },
+          { key: "C", html: "family" },
+          { key: "D", html: "orient" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 10,
+        options: [
+          { key: "A", html: "lifestyle" },
+          { key: "B", html: "respect" },
+          { key: "C", html: "trendy" },
+          { key: "D", html: "marble" }
+        ],
+        answer: "B"
+      }
+    ];
+
+    let currentQuestions = [...baseQuestions];
+
+    function render() {
+      const container = document.getElementById("quiz");
+      container.innerHTML = "";
+      document.getElementById("score").textContent = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        const optsHtml = q.options.map(opt => `
+          <label id="lbl-${idx}-${opt.key}">
+            <input type="radio" name="q-${idx}" value="${opt.key}">
+            <span>${opt.key}. ${opt.html}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `
+          <div class="q-title">Question ${idx + 1}.</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        q.options.forEach(opt => {
+          const lbl = document.getElementById(`lbl-${idx}-${opt.key}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+
+        const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.answer}`);
+        correctLbl.classList.add("correct");
+
+        if (selected) {
+          if (selected.value === q.answer) {
+            score++;
+          } else {
+            document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+          }
+        }
+      });
+
+      document.getElementById("score").textContent = `Điểm: ${score}/${currentQuestions.length}`;
+    }
+
+    function resetQuiz() {
+      render();
+    }
+
+    function shuffleQuestions() {
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

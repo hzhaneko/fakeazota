@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 1 - Pronunciation</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h2 {
+      margin-bottom: 4px;
+      color: #cba6f7;
+    }
+    p.desc {
+      margin-top: 0;
+      color: #a6adc8;
+      font-size: 14px;
+    }
+    .question {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    label:hover {
+      background: #313244;
+    }
+    u {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      font-weight: bold;
+      color: #fab387;
+    }
+    .correct {
+      background: rgba(166, 227, 161, 0.18) !important;
+      border-color: #a6e3a1 !important;
+      color: #a6e3a1;
+    }
+    .wrong {
+      background: rgba(243, 139, 168, 0.18) !important;
+      border-color: #f38ba8 !important;
+      color: #f38ba8;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #313244;
+      color: #cdd6f4;
+    }
+    button:hover {
+      background: #45475a;
+    }
+    button.primary {
+      background: #89b4fa;
+      color: #11111b;
+    }
+    #score {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Exercise 1: Pronunciation</h2>
+  <p class="desc">Choose the word whose underlined part is pronounced differently from the others.</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button type="button" class="primary" onclick="checkAnswers()">Nộp bài</button>
+    <button type="button" onclick="resetQuiz()">Làm lại</button>
+    <button type="button" onclick="shuffleQuestions()">Đảo câu hỏi</button>
+    <span id="score"></span>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        options: [
+          { key: "A", html: "g<u>e</u>neration" },
+          { key: "B", html: "r<u>e</u>lic" },
+          { key: "C", html: "b<u>e</u>lt" },
+          { key: "D", html: "s<u>e</u>rve" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 2,
+        options: [
+          { key: "A", html: "reli<u>g</u>ious" },
+          { key: "B", html: "safe<u>g</u>uard" },
+          { key: "C", html: "vine<u>g</u>ar" },
+          { key: "D", html: "<u>g</u>rateful" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 3,
+        options: [
+          { key: "A", html: "<u>a</u>ncestor" },
+          { key: "B", html: "c<u>a</u>stle" },
+          { key: "C", html: "p<u>a</u>ncake" },
+          { key: "D", html: "st<u>a</u>ndard" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 4,
+        options: [
+          { key: "A", html: "<u>y</u>acht" },
+          { key: "B", html: "<u>y</u>esterday" },
+          { key: "C", html: "<u>y</u>et" },
+          { key: "D", html: "scener<u>y</u>" }
+        ],
+        answer: "D"
+      },
+      {
+        id: 5,
+        options: [
+          { key: "A", html: "b<u>i</u>rdwatching" },
+          { key: "B", html: "aw<u>a</u>re" },
+          { key: "C", html: "wr<u>i</u>te" },
+          { key: "D", html: "w<u>i</u>ldlife" }
+        ],
+        answer: "C"
+      },
+      {
+        id: 6,
+        options: [
+          { key: "A", html: "am<u>a</u>zing" },
+          { key: "B", html: "c<u>a</u>mpus" },
+          { key: "C", html: "l<u>a</u>ck" },
+          { key: "D", html: "bl<u>a</u>nk" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 7,
+        options: [
+          { key: "A", html: "g<u>a</u>p" },
+          { key: "B", html: "m<u>a</u>rble" },
+          { key: "C", html: "c<u>a</u>mel" },
+          { key: "D", html: "s<u>a</u>murai" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 8,
+        options: [
+          { key: "A", html: "fan<u>c</u>y" },
+          { key: "B", html: "refle<u>c</u>t" },
+          { key: "C", html: "<u>c</u>one" },
+          { key: "D", html: "nu<u>c</u>lear" }
+        ],
+        answer: "A"
+      },
+      {
+        id: 9,
+        options: [
+          { key: "A", html: "c<u>o</u>nflict" },
+          { key: "B", html: "m<u>o</u>nk" },
+          { key: "C", html: "c<u>o</u>nversation" },
+          { key: "D", html: "<u>o</u>pportunity" }
+        ],
+        answer: "B"
+      },
+      {
+        id: 10,
+        options: [
+          { key: "A", html: "r<u>e</u>spect" },
+          { key: "B", html: "pursu<u>e</u>" },
+          { key: "C", html: "not<u>e</u>s" },
+          { key: "D", html: "m<u>e</u>morize" }
+        ],
+        answer: "D"
+      }
+    ];
+
+    let currentQuestions = [...baseQuestions];
+
+    function render() {
+      const container = document.getElementById("quiz");
+      container.innerHTML = "";
+      document.getElementById("score").textContent = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        const optsHtml = q.options.map(opt => `
+          <label id="lbl-${idx}-${opt.key}">
+            <input type="radio" name="q-${idx}" value="${opt.key}">
+            <span>${opt.key}. ${opt.html}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `
+          <div class="q-title">Question ${idx + 1}.</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        q.options.forEach(opt => {
+          const lbl = document.getElementById(`lbl-${idx}-${opt.key}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+
+        const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.answer}`);
+        correctLbl.classList.add("correct");
+
+        if (selected) {
+          if (selected.value === q.answer) {
+            score++;
+          } else {
+            document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+          }
+        }
+      });
+
+      document.getElementById("score").textContent = `Điểm: ${score}/${currentQuestions.length}`;
+    }
+
+    function resetQuiz() {
+      render();
+    }
+
+    function shuffleQuestions() {
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
